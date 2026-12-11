@@ -1,5 +1,13 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useToast } from "./ToastContext";
+import { useQueryClient } from "@tanstack/react-query";
+import { resetDemoData } from "../services/demoStorage";
 
 const DemoContext = createContext();
 
@@ -14,10 +22,23 @@ function DemoProvider({ children }) {
 
   const { onShowToastMessage } = useToast();
 
+  const queryClient = useQueryClient();
+
   const handleDemoMode = function (value) {
     setDemo(value);
     window.localStorage.setItem("demo_finance_active", value);
   };
+
+  const handleResetDemo = useCallback(async () => {
+    resetDemoData();
+    queryClient.invalidateQueries("");
+    onShowToastMessage(
+      {
+        text: "Demo data has been reset to default.",
+      },
+      "demo-reset",
+    );
+  }, [queryClient, onShowToastMessage]);
 
   useEffect(() => {
     function notifyOffline() {
@@ -42,6 +63,7 @@ function DemoProvider({ children }) {
       value={{
         isDemo,
         onDemoMode: handleDemoMode,
+        onResetMode: handleResetDemo,
       }}
     >
       {children}

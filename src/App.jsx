@@ -72,7 +72,7 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorFallBack />,
     children: [
-      { index: true, element: <Navigate replace to="transactions" /> },
+      { index: true, element: <Navigate replace to="overview" /> },
       {
         path: "overview",
         element: <Overview />,

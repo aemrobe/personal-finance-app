@@ -8,6 +8,7 @@ import {
   NavPotsIcon,
   NavRecurringBillsIcon,
   NavTransactionIcon,
+  ResetDemoIcon,
   SignOutIcon,
   SmallLogoIcon,
 } from "./Icons";
@@ -19,7 +20,7 @@ function SideNav({ isCollapsed, onToggle, isAnimating }) {
   const transitionClass = isAnimating ? "sidenav-transition" : "";
   const { logout, isLoading } = useLogout();
   const navigate = useNavigate();
-  const { isDemo, onDemoMode } = useDemo();
+  const { isDemo, onDemoMode, onResetMode } = useDemo();
 
   return (
     <nav
@@ -106,62 +107,88 @@ function SideNav({ isCollapsed, onToggle, isAnimating }) {
           </NavButton>
         </ul>
 
-        <button
-          disabled={isLoading}
-          aria-label={!isDemo ? "Sign out" : "Exit Demo"}
-          onClick={() => {
-            if (isDemo) {
-              onDemoMode(false);
-              navigate("/login", {
-                replace: true,
-              });
-              return;
-            }
-            logout();
-          }}
-          className="focusable-ring disabled:cursor-not-allowed mt-auto py-4 lg:px-4 xl:px-6 2xl:px-8  text-nav-content-default hover:text-nav-content-hover
- sidenav-transition flex items-center hover:cursor-pointer group w-full border-none bg-transparent relative"
-        >
-          {isLoading && (
-            <div className=" shrink-0 w-full size-6 flex items-center justify-center">
-              <SpinnerMiniContainer />
-            </div>
+        <div className="mt-auto flex flex-col">
+          {isDemo && (
+            <button
+              aria-label="Reset Demo"
+              onClick={onResetMode}
+              className="focusable-ring disabled:cursor-not-allowed py-4 lg:px-4 xl:px-6 2xl:px-8 text-nav-content-default hover:text-nav-content-hover sidenav-transition flex items-center hover:cursor-pointer group w-full border-none bg-transparent relative"
+            >
+              <span
+                aria-hidden="true"
+                className="shrink-0 size-6 flex items-center justify-center text-nav-icon-default group-hover:text-nav-icon-hover"
+              >
+                <ResetDemoIcon className="w-6 h-6" />
+              </span>
+
+              <span
+                aria-hidden="true"
+                className={`text-preset-3 sidenav-transition ml-4 whitespace-nowrap ${isCollapsed ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+              >
+                Reset Demo
+              </span>
+            </button>
           )}
 
-          <span
-            aria-hidden="true"
-            className={`shrink-0 size-6 flex items-center justify-center text-nav-icon-default group-hover:text-nav-icon-hover ${isLoading ? "opacity-0" : "opacity-100"}`}
+          <button
+            disabled={isLoading}
+            aria-label={!isDemo ? "Sign out" : "Exit Demo"}
+            onClick={() => {
+              if (isDemo) {
+                onDemoMode(false);
+                navigate("/login", {
+                  replace: true,
+                });
+                return;
+              }
+              logout();
+            }}
+            className="focusable-ring disabled:cursor-not-allowed py-4 lg:px-4 xl:px-6 2xl:px-8  text-nav-content-default hover:text-nav-content-hover
+ sidenav-transition flex items-center hover:cursor-pointer group w-full border-none bg-transparent relative"
           >
-            <SignOutIcon className={"w-6 h-6"} />
-          </span>
+            {isLoading && (
+              <div className=" shrink-0 w-full size-6 flex items-center justify-center">
+                <SpinnerMiniContainer />
+              </div>
+            )}
 
-          <span
-            aria-hidden="true"
-            className={`text-preset-3 sidenav-transition ml-4 whitespace-nowrap  ${isCollapsed || isLoading ? "opacity-0 pointer-events-none" : "opacity-100"} `}
+            <span
+              aria-hidden="true"
+              className={`shrink-0 size-6 flex items-center justify-center text-nav-icon-default group-hover:text-nav-icon-hover ${isLoading ? "opacity-0" : "opacity-100"}`}
+            >
+              <SignOutIcon className={"w-6 h-6"} />
+            </span>
+
+            <span
+              aria-hidden="true"
+              className={`text-preset-3 sidenav-transition ml-4 whitespace-nowrap  ${isCollapsed || isLoading ? "opacity-0 pointer-events-none" : "opacity-100"} `}
+            >
+              {!isDemo ? "Sign Out" : "Exit Demo"}
+            </span>
+          </button>
+
+          <button
+            aria-label={`${isCollapsed ? "Expand Menu" : "Minimize Menu"}`}
+            aria-expanded={!isCollapsed}
+            className={`focusable-ring  py-4 lg:px-4 xl:px-6 2xl:px-8   text-nav-content-default hover:text-nav-content-hover sidenav-transition flex hover:cursor-pointer group`}
+            onClick={onToggle}
           >
-            {!isDemo ? "Sign Out" : "Exit Demo"}
-          </span>
-        </button>
+            <span
+              className={`shrink-0 size-6 flex items-center justify-center`}
+            >
+              <MinimizeMenuIcon
+                className={`size-5 ${isCollapsed ? "rotate-180" : "rotate-0"} ${isAnimating ? transitionClass : ""}`}
+              />
+            </span>
 
-        <button
-          aria-label={`${isCollapsed ? "Expand Menu" : "Minimize Menu"}`}
-          aria-expanded={!isCollapsed}
-          className={`focusable-ring  py-4 lg:px-4 xl:px-6 2xl:px-8   text-nav-content-default hover:text-nav-content-hover sidenav-transition flex hover:cursor-pointer group`}
-          onClick={onToggle}
-        >
-          <span className={`shrink-0 size-6 flex items-center justify-center`}>
-            <MinimizeMenuIcon
-              className={`size-5 ${isCollapsed ? "rotate-180" : "rotate-0"} ${isAnimating ? transitionClass : ""}`}
-            />
-          </span>
-
-          <span
-            aria-hidden="true"
-            className={`sidenav-transition text-nav-content-default group-hover:text-nav-content-hover  ml-4 text-preset-3 whitespace-nowrap ${isCollapsed ? "opacity-0" : "opacity-100"}`}
-          >
-            Minimize Menu
-          </span>
-        </button>
+            <span
+              aria-hidden="true"
+              className={`sidenav-transition text-nav-content-default group-hover:text-nav-content-hover  ml-4 text-preset-3 whitespace-nowrap ${isCollapsed ? "opacity-0" : "opacity-100"}`}
+            >
+              Minimize Menu
+            </span>
+          </button>
+        </div>
       </div>
     </nav>
   );
