@@ -40,7 +40,7 @@ function AuthForm({
         disabled={isLoading}
         onClick={() => {
           onDemoMode(true);
-          navigate("/pots");
+          navigate("/overview");
         }}
         variant={"secondary"}
         isActionButton={true}
