@@ -2,33 +2,33 @@ import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "../features/authentication/useCurrentUser";
 import { useEffect, useState } from "react";
 import SpinnerContainer from "./SpinnerContainer";
-import supabase from "../services/supabase";
 import { useDemo } from "../context/DemoModeContext";
+import { useQueryClient } from "@tanstack/react-query";
+import AppLayout from "./AppLayout";
+import ErrorWrapper from "./ErrorWrapper";
+import ErrorDisplay from "./ErrorDisplay";
 
 function ProtectedRoute({ children }) {
   const navigate = useNavigate();
-
+  const queryClient = useQueryClient();
   const { isDemo } = useDemo();
 
   const { isAuthenticated, isLoading } = useCurrentUser();
 
   const [isOnline, setIsOnline] = useState(window.navigator.onLine);
+  const [isRetrying, setIsRetrying] = useState(false);
 
-  // const [hasLocalSession, setHasLocalSession] = useState(false);
+  async function handleRetryConnection() {
+    setIsRetrying(true);
+    const onlineStatus = window.navigator.onLine;
+    setIsOnline(onlineStatus);
 
-  // const [isCheckingSession, setIsCheckingSession] = useState(true);
+    if (onlineStatus) {
+      await queryClient.refetchQueries({ type: "active" });
+    }
 
-  // useEffect(() => {
-  //   async function checkSession() {
-  //     // getSession() resolves instantly from localStorage without a network call
-  //     const { data } = await supabase.auth.getSession();
-
-  //     setHasLocalSession(data?.session?.user?.role === "authenticated");
-  //     setIsCheckingSession(false);
-  //   }
-
-  //   checkSession();
-  // }, [isOnline]);
+    setIsRetrying(false);
+  }
 
   useEffect(function () {
     const handleOnline = () => setIsOnline(true);
@@ -47,13 +47,26 @@ function ProtectedRoute({ children }) {
     if (isLoading) return;
 
     if (isOnline && !isAuthenticated && !isDemo) {
-      navigate("/login");
-    }
-
-    if (!isOnline) {
-      navigate("/login"); // I will build a dedicated offline page here
+      navigate("/login", {
+        replace: true,
+      });
     }
   }, [isAuthenticated, isLoading, isOnline, navigate, isDemo]);
+
+  if (!isDemo && !isOnline) {
+    return (
+      <AppLayout>
+        <ErrorWrapper>
+          <ErrorDisplay
+            as="h1"
+            error="You are currently offline. Please check your internet connection and try again."
+            isLoading={isRetrying}
+            onRetry={handleRetryConnection}
+          />
+        </ErrorWrapper>
+      </AppLayout>
+    );
+  }
 
   if (isAuthenticated || isDemo) return <>{children}</>;
 

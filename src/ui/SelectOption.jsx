@@ -17,7 +17,7 @@ function SelectOption({
 
   return (
     <li className="py-1" role="presentation">
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/role-supports-aria-props */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         id={optionId}
         onClick={() => {

@@ -1,4 +1,5 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useToast } from "./ToastContext";
 
 const DemoContext = createContext();
 
@@ -11,10 +12,30 @@ function DemoProvider({ children }) {
     return isDemoStored ?? false;
   });
 
+  const { onShowToastMessage } = useToast();
+
   const handleDemoMode = function (value) {
     setDemo(value);
     window.localStorage.setItem("demo_finance_active", value);
   };
+
+  useEffect(() => {
+    function notifyOffline() {
+      if (isDemo && !window.navigator.onLine)
+        onShowToastMessage(
+          {
+            text: "You are currently offline. Please check your connection. ",
+          },
+          "demo-offline",
+        );
+    }
+
+    notifyOffline();
+
+    window.addEventListener("offline", notifyOffline);
+
+    return () => window.removeEventListener("offline", notifyOffline);
+  }, [isDemo, onShowToastMessage]);
 
   return (
     <DemoContext.Provider

@@ -47,7 +47,7 @@ function ToastProvider({ children }) {
       const handleNetworkError = () => {
         handleShowToastMessage(
           {
-            text: "Network error. Please check your connection. ",
+            text: "You are currently offline. Please check your connection. ",
           },
           "network-error",
         );

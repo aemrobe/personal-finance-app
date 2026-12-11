@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SIDENAV_COLLAPSE_MS } from "../utils/constants";
 import { useSideNav } from "../context/SideNavContext";
 
-function AppLayout() {
+function AppLayout({ children }) {
   const { isCollapsed, setIsCollapsed } = useSideNav();
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -35,7 +35,7 @@ function AppLayout() {
 
       <div className="pt-6 md:pt-8  px-4 md:px-10 pb-13 md:pb-18.5 lg:pb-8 relative min-h-screen flex flex-col">
         <main className="pb-6 md:pb-8 lg:pb-0 flex-1 flex flex-col">
-          <Outlet />
+          {children || <Outlet />}
         </main>
 
         <MobileNav />
