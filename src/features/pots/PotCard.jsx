@@ -11,6 +11,7 @@ import { useUpdateBalance } from "../Balance/useUpdateBalance";
 
 function PotCard({ pot, balance }) {
   const { name, target, theme, total, id } = pot;
+
   const { deletePot, isDeletingPot } = useDeletePot();
 
   const { updateBalance, isUpdatingBalance } = useUpdateBalance();

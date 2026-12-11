@@ -66,7 +66,7 @@ function TransactionBody() {
         ? categories?.find(
             (cat) => cat.category.toLowerCase() === currentFilter.toLowerCase(),
           )?.category
-        : categories[0]?.category;
+        : categories?.[0]?.category;
     },
     [searchParams],
   );

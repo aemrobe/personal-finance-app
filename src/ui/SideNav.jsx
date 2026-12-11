@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { useDemo } from "../context/DemoModeContext";
 import { useLogout } from "../features/authentication/useLogout";
 import {
   MinimizeMenuIcon,
@@ -16,6 +18,8 @@ import SpinnerMiniContainer from "./SpinnerMiniContainer";
 function SideNav({ isCollapsed, onToggle, isAnimating }) {
   const transitionClass = isAnimating ? "sidenav-transition" : "";
   const { logout, isLoading } = useLogout();
+  const navigate = useNavigate();
+  const { isDemo, onDemoMode } = useDemo();
 
   return (
     <nav
@@ -104,8 +108,17 @@ function SideNav({ isCollapsed, onToggle, isAnimating }) {
 
         <button
           disabled={isLoading}
-          aria-label="Sign out"
-          onClick={() => logout()}
+          aria-label={!isDemo ? "Sign out" : "Exit Demo"}
+          onClick={() => {
+            if (isDemo) {
+              onDemoMode(false);
+              navigate("/login", {
+                replace: true,
+              });
+              return;
+            }
+            logout();
+          }}
           className="focusable-ring disabled:cursor-not-allowed mt-auto py-4 lg:px-4 xl:px-6 2xl:px-8  text-nav-content-default hover:text-nav-content-hover
  sidenav-transition flex items-center hover:cursor-pointer group w-full border-none bg-transparent relative"
         >
@@ -126,7 +139,7 @@ function SideNav({ isCollapsed, onToggle, isAnimating }) {
             aria-hidden="true"
             className={`text-preset-3 sidenav-transition ml-4 whitespace-nowrap  ${isCollapsed || isLoading ? "opacity-0 pointer-events-none" : "opacity-100"} `}
           >
-            Sign Out
+            {!isDemo ? "Sign Out" : "Exit Demo"}
           </span>
         </button>
 

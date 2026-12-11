@@ -5,6 +5,7 @@ import globals from "globals";
 import configPrettier from "eslint-config-prettier";
 import pluginReactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
+import unusedImports from "eslint-plugin-unused-imports";
 
 export default [
   // 1. Ignore Configuration
@@ -40,6 +41,7 @@ export default [
       },
       "react-refresh": reactRefresh,
       "jsx-a11y": pluginJsxAlly,
+      "unused-imports": unusedImports,
     },
 
     // Settings object for plugins to know about the environment
@@ -77,7 +79,17 @@ export default [
       "react/prop-types": "off",
 
       // Warning for unused variables, but allow declaration
-      "no-unused-vars": "warn",
+      "no-unused-vars": "off",
+      "unused-imports/no-unused-imports": "error",
+      "unused-imports/no-unused-vars": [
+        "warn",
+        {
+          vars: "all",
+          varsIgnorePattern: "^_",
+          args: "after-used",
+          argsIgnorePattern: "^_",
+        },
+      ],
       "no-undef": "error", // Error on usage of undeclared variables
 
       // Warn for console logs, but allow console.warn and console.error

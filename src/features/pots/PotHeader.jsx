@@ -1,3 +1,9 @@
+import {
+  createPot,
+  deletePot,
+  getPots,
+  updatePot,
+} from "../../services/apiPots";
 import Button from "../../ui/Button";
 import Modal from "../../ui/Modal";
 import PageHeader from "../../ui/PageHeader";

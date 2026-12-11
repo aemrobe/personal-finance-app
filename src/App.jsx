@@ -27,6 +27,7 @@ import Overview from "./pages/Overview";
 import { ScreenProvider } from "./context/ScreenContext";
 import { SideNavProvider } from "./context/SideNavContext";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { DemoProvider } from "./context/DemoModeContext";
 
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
@@ -51,7 +52,7 @@ const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      staleTime: 0,
+      staleTime: 30_000,
       retry: 0,
       networkMode: "always",
     },
@@ -71,7 +72,7 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorFallBack />,
     children: [
-      { index: true, element: <Navigate replace to="overview" /> },
+      { index: true, element: <Navigate replace to="transactions" /> },
       {
         path: "overview",
         element: <Overview />,
@@ -111,7 +112,9 @@ function App() {
       <ScreenProvider>
         <SideNavProvider>
           <ToastProvider>
-            <RouterProvider router={router} />
+            <DemoProvider>
+              <RouterProvider router={router} />
+            </DemoProvider>
           </ToastProvider>
         </SideNavProvider>
       </ScreenProvider>

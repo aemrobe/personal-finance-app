@@ -27,7 +27,7 @@ function SelectOption({
         role="option"
         disabled={isUsed}
         aria-disabled={isUsed}
-        className={`${isHighlighted ? highlightRingStyle : ""} rounded-lg py-2 flex items-center w-full ${isUsed ? "disabled:cursor-not-allowed" : "cursor-pointer"}`}
+        className={`${isHighlighted ? highlightRingStyle : ""} rounded-lg  py-2 flex items-center w-full ${isUsed ? "disabled:cursor-not-allowed" : "cursor-pointer"}`}
       >
         {isColor && (
           <span

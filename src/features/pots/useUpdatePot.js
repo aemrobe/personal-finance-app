@@ -1,14 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updatePot as updatePotApi } from "../../services/apiPots";
+import { useCurrentUser } from "../authentication/useCurrentUser";
+import { useDemo } from "../../context/DemoModeContext";
 
 export function useUpdatePot() {
   const queryClient = useQueryClient();
+  const { user } = useCurrentUser();
+
+  const { isDemo } = useDemo();
 
   const { mutate: updatePot, isPending: isUpdatingPot } = useMutation({
-    mutationFn: updatePotApi,
+    mutationFn: ({ updatedData, id }) =>
+      updatePotApi({ updatedData, id, isDemo }),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["pots"],
+        queryKey: ["pots", isDemo ? "demo" : (user?.id ?? "guest")],
       });
     },
   });

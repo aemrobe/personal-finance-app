@@ -3,29 +3,32 @@ import { useCurrentUser } from "../features/authentication/useCurrentUser";
 import { useEffect, useState } from "react";
 import SpinnerContainer from "./SpinnerContainer";
 import supabase from "../services/supabase";
+import { useDemo } from "../context/DemoModeContext";
 
 function ProtectedRoute({ children }) {
   const navigate = useNavigate();
+
+  const { isDemo } = useDemo();
 
   const { isAuthenticated, isLoading } = useCurrentUser();
 
   const [isOnline, setIsOnline] = useState(window.navigator.onLine);
 
-  const [hasLocalSession, setHasLocalSession] = useState(false);
+  // const [hasLocalSession, setHasLocalSession] = useState(false);
 
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  // const [isCheckingSession, setIsCheckingSession] = useState(true);
 
-  useEffect(() => {
-    async function checkSession() {
-      // getSession() resolves instantly from localStorage without a network call
-      const { data } = await supabase.auth.getSession();
+  // useEffect(() => {
+  //   async function checkSession() {
+  //     // getSession() resolves instantly from localStorage without a network call
+  //     const { data } = await supabase.auth.getSession();
 
-      setHasLocalSession(data?.session?.user?.role === "authenticated");
-      setIsCheckingSession(false);
-    }
+  //     setHasLocalSession(data?.session?.user?.role === "authenticated");
+  //     setIsCheckingSession(false);
+  //   }
 
-    checkSession();
-  }, [isOnline]);
+  //   checkSession();
+  // }, [isOnline]);
 
   useEffect(function () {
     const handleOnline = () => setIsOnline(true);
@@ -41,27 +44,20 @@ function ProtectedRoute({ children }) {
   }, []);
 
   useEffect(() => {
-    if (isLoading || isCheckingSession) return;
+    if (isLoading) return;
 
-    if (isOnline && !isAuthenticated) {
+    if (isOnline && !isAuthenticated && !isDemo) {
       navigate("/login");
     }
 
-    if (!isOnline && !hasLocalSession) {
-      navigate("/login");
+    if (!isOnline) {
+      navigate("/login"); // I will build a dedicated offline page here
     }
-  }, [
-    hasLocalSession,
-    isAuthenticated,
-    isCheckingSession,
-    isLoading,
-    isOnline,
-    navigate,
-  ]);
+  }, [isAuthenticated, isLoading, isOnline, navigate, isDemo]);
 
-  if (isAuthenticated || (!isOnline && hasLocalSession)) return <>{children}</>;
+  if (isAuthenticated || isDemo) return <>{children}</>;
 
-  if (isLoading || isCheckingSession)
+  if (isLoading && !isDemo)
     return <SpinnerContainer className="bg-surface-app" />;
 
   return null;

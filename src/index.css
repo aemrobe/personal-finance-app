@@ -143,6 +143,7 @@
       transform: rotate(360deg);
     }
   }
+
   @keyframes fade-in {
     0% {
       opacity: 0;

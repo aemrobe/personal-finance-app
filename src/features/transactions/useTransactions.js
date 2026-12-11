@@ -1,11 +1,17 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { getTransactions } from "../../services/apiTransactions";
 import { useCurrentUser } from "../authentication/useCurrentUser";
 import { useSearchParams } from "react-router-dom";
 import { PAGE_SIZE } from "../../utils/constants";
+import { useDemo } from "../../context/DemoModeContext";
+import { useEffect, useMemo } from "react";
 
 export function useTransactions() {
-  const { user } = useCurrentUser();
+  const { user, isLoading: isLoadingUser } = useCurrentUser();
   const queryClient = useQueryClient();
 
   const [searchParams] = useSearchParams();
@@ -13,13 +19,16 @@ export function useTransactions() {
   //FILTER
   const filterValue = searchParams.get("category");
 
-  const filter =
-    !filterValue || filterValue === "All Transactions"
-      ? null
-      : {
-          field: "categories.category",
-          value: filterValue,
-        };
+  const filter = useMemo(
+    () =>
+      !filterValue || filterValue === "All Transactions"
+        ? null
+        : {
+            field: "categories.category",
+            value: filterValue,
+          },
+    [filterValue],
+  );
 
   //SEARCH TERM
   const searchTerm = searchParams.get("search");
@@ -29,15 +38,27 @@ export function useTransactions() {
 
   const [field, direction] = sortByValue.split("-");
 
-  const sortBy = {
-    field,
-    direction,
-  };
+  const sortBy = useMemo(
+    () => ({
+      field,
+      direction,
+    }),
+    [direction, field],
+  );
 
   //PAGE
   const pageNumber = searchParams.get("page");
+  const parsedPage = Number(pageNumber);
 
-  const page = !pageNumber ? 1 : Number(pageNumber);
+  const page =
+    pageNumber !== null && Number.isInteger(parsedPage) && parsedPage >= 1
+      ? parsedPage
+      : 1;
+
+  // Demo mode
+  const { isDemo } = useDemo();
+
+  const scopeKey = isDemo ? "demo" : (user?.id ?? "guest");
 
   const {
     data: { data, count } = {},
@@ -46,56 +67,75 @@ export function useTransactions() {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["transactions", `${user?.id}`, filter, sortBy, page, searchTerm],
-    queryFn: () => getTransactions({ filter, sortBy, page, searchTerm }),
-    enabled: !!user?.id,
+    queryKey: ["transactions", scopeKey, filter, sortBy, page, searchTerm],
+    queryFn: () =>
+      getTransactions({ filter, sortBy, page, searchTerm, isDemo }),
+    placeholderData: keepPreviousData,
+    enabled: isDemo || (!isLoadingUser && Boolean(user?.id)),
   });
 
-  const pageCount = Math.ceil(count / PAGE_SIZE);
+  const pageCount = count ? Math.ceil(count / PAGE_SIZE) : 0;
 
-  if (page < pageCount) {
-    queryClient.prefetchQuery({
-      queryKey: [
-        "transactions",
-        `${user?.id}`,
-        filter,
-        sortBy,
-        page + 1,
-        searchTerm,
-      ],
-      queryFn: () =>
-        getTransactions({
+  useEffect(() => {
+    const canFetch = isDemo || (!isLoadingUser && Boolean(user?.id));
+
+    if (canFetch && page < pageCount) {
+      queryClient.prefetchQuery({
+        queryKey: [
+          "transactions",
+          scopeKey,
           filter,
           sortBy,
-          page: page + 1,
-        }),
-      enabled: !!user?.id,
-    });
-  }
+          page + 1,
+          searchTerm,
+        ],
+        queryFn: () =>
+          getTransactions({
+            filter,
+            sortBy,
+            isDemo,
+            searchTerm,
+            page: page + 1,
+          }),
+      });
+    }
 
-  if (page > 1) {
-    queryClient.prefetchQuery({
-      queryKey: [
-        "transactions",
-        `${user?.id}`,
-        filter,
-        sortBy,
-        page - 1,
-        searchTerm,
-      ],
-      queryFn: () =>
-        getTransactions({
+    if (canFetch && page > 1) {
+      queryClient.prefetchQuery({
+        queryKey: [
+          "transactions",
+          scopeKey,
           filter,
           sortBy,
-          page: page - 1,
-        }),
-      enabled: !!user?.id,
-    });
-  }
+          page - 1,
+          searchTerm,
+        ],
+        queryFn: () =>
+          getTransactions({
+            filter,
+            sortBy,
+            isDemo,
+            searchTerm,
+            page: page - 1,
+          }),
+      });
+    }
+  }, [
+    filter,
+    isDemo,
+    isLoadingUser,
+    page,
+    pageCount,
+    queryClient,
+    scopeKey,
+    searchTerm,
+    sortBy,
+    user?.id,
+  ]);
 
   return {
     data,
-    isLoading,
+    isLoading: (!isDemo && isLoadingUser) || isLoading,
     error,
     isFetching,
     refetch,

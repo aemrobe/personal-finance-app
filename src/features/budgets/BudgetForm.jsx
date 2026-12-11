@@ -145,27 +145,26 @@ function BudgetForm({
         },
       );
     } else {
-      createBudget(
-        {
-          ...restOfData,
-          category_id: categoryId,
-          user_id: user.id,
+      const newBudgetPayload = {
+        ...restOfData,
+        category_id: categoryId,
+        ...(user?.id ? { user_id: user.id } : {}),
+      };
+
+      createBudget(newBudgetPayload, {
+        onSuccess: () => {
+          onCloseModal();
+          restoreFocus();
+          onShowToastMessage({
+            text: `Budget for ${category} successfully created`,
+          });
         },
-        {
-          onSuccess: () => {
-            onCloseModal();
-            restoreFocus();
-            onShowToastMessage({
-              text: `Budget for ${category} successfully created`,
-            });
-          },
-          onError: (error) => {
-            onShowToastMessage({
-              text: `Failed to create a budget: ${error.message}`,
-            });
-          },
+        onError: (error) => {
+          onShowToastMessage({
+            text: `Failed to create a budget: ${error.message}`,
+          });
         },
-      );
+      });
     }
   };
 

@@ -116,23 +116,25 @@ function PotForm({
         },
       );
     } else {
-      createPot(
-        { ...data, user_id: user.id },
-        {
-          onSuccess: () => {
-            onCloseModal();
-            restoreFocus();
-            onShowToastMessage({
-              text: `Pot ${data.name} successfully created`,
-            });
-          },
-          onError: (error) => {
-            onShowToastMessage({
-              text: `Failed to create a pot: ${error.message}`,
-            });
-          },
+      const newPotPayload = {
+        ...data,
+        ...(user?.id ? { user_id: user.id } : {}),
+      };
+
+      createPot(newPotPayload, {
+        onSuccess: () => {
+          onCloseModal();
+          restoreFocus();
+          onShowToastMessage({
+            text: `Pot ${data.name} successfully created`,
+          });
         },
-      );
+        onError: (error) => {
+          onShowToastMessage({
+            text: `Failed to create a pot: ${error.message}`,
+          });
+        },
+      });
     }
   };
 
